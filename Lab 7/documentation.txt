@@ -1,0 +1,199 @@
+Lab 7 - Parsing the Mini Language with LL(1)
+
+1. What the lab does
+
+The lab asks for a parser that uses LL(1) or LR(0). I chose LL(1).
+Requirement 1: the parser reads a grammar (the one from the seminar) and a sequence, and outputs the string of productions.
+Requirement 2: the same parser reads the grammar of the mini language and the PIF from the scanner (Lab 5), and outputs the parse tree as a table with the father and sibling relation.
+
+The parser is not specific to one grammar. It reads the grammar from a file, computes FIRST and FOLLOW, builds the LL(1) table and then parses. So the same code (ll1.py) is used for both requirements, and only the input files change.
+
+
+2. Why LL(1) and not LR(0)
+
+LR(0) decides when to reduce without looking at the next token, so it fails on almost any grammar with epsilon productions or with a rule like statement_list -> statement statement_list. Our grammar has many epsilon productions (statement_list, else_part, the optional arguments and parameters), so the LR(0) table would have shift/reduce conflicts in many states.
+LL(1) looks at one token, which is enough for the mini language once the grammar is written without left recursion and without two rules of the same nonterminal starting with the same token.
+The mini language also makes this easy, because every statement except assignment and function call starts with its own reserved word (RECRUIT, SHOVE, GRADES, CONVICTED, GRIND, CREATE, STEAL).
+Another reason is that in Lab 2 the expressions were already written as add_expr ::= mul_expr add_rest, which is exactly the LL(1) form. In Lab 6 I changed them to left recursion for yacc, and now I changed them back.
+
+
+3. How the LL(1) parser works (ll1.py)
+
+Grammar.read reads the productions, one per line, with -> between the left and right side. A line with | gives one production for every alternative. The productions are numbered from 1 in the order they appear, and these numbers are the output. The nonterminals are the symbols on the left side, every other symbol is a terminal, and epsilon is the empty string. The start symbol is the left side of the first production.
+
+FIRST is computed for every nonterminal by repeating over all productions until nothing changes. For a production A -> X1 X2 ... Xn, FIRST(X1) without epsilon is added to FIRST(A), and if X1 can be empty I continue with X2, and so on. If all of them can be empty, epsilon is added.
+
+FOLLOW starts with $ in FOLLOW(start symbol). Then for every production A -> alpha B beta, FIRST(beta) without epsilon goes into FOLLOW(B), and if beta can be empty, FOLLOW(A) also goes into FOLLOW(B). This is repeated until nothing changes.
+
+The table M is built like this: for every production number i, A -> alpha:
+- M[A, a] = i for every terminal a in FIRST(alpha),
+- if epsilon is in FIRST(alpha), M[A, b] = i for every b in FOLLOW(A).
+If a cell gets two different productions, it is a conflict and the grammar is not LL(1). The program prints the conflicts and does not parse. The other cells are pop (M[a, a]), accept (M[$, $]) and error (the empty cells).
+
+The parsing is done with the stack algorithm from the seminar. The stack starts with $ and the start symbol, and the input ends with $.
+- If the top is a nonterminal A and the current token is a,Ilook at M[A, a]. If it is empty, it is a syntax error. Otherwise I replace A with the right side of that production (pushed backwards, so the first symbol is on top) and write the production number to the output.
+- If the top is a terminal, it has to be equal to the current token, then I pop it and go to the next token. Otherwise it is a syntax error.
+- If both the top and the token are $, the sequence is accepted.
+Because the leftmost nonterminal is always expanded first, the output is the string of productions of the leftmost derivation.
+
+The parse tree is built during parsing. Every symbol on the stack also remembers its node in the tree. When a nonterminal is expanded, a node is created for every symbol of the right side (from left to right), with the expanded node as its father. For an epsilon production, one epsilon leaf is created. When a terminal is matched, its value (the identifier name or the constant from the ST) is saved in its node.
+
+The tree is written as a table with four columns: index, info, father and right sibling. The index is the number of the node, info is the symbol (for identifier and constant the value is also shown), father is the index of the parent and right sibling is the index of the next child of the same parent. A value of 0 means there is no father (only for the root) or no right sibling (the last child).
+
+If there is a syntax error, the parser stops at the first one and prints the line (for the mini language), the token it got and the tokens it expected, which are the non-empty cells in the row of the nonterminal on top of the stack.
+
+
+4. Requirement 1: the seminar grammar
+
+The grammar file is seminar_grammar.txt. It is the expression grammar I used for LL(1) at the seminar:
+1. E -> T E'
+2. E' -> + T E'
+3. E' -> epsilon
+4. T -> F T'
+5. T' -> * F T'
+6. T' -> epsilon
+7. F -> ( E )
+8. F -> a
+
+The sequence is in seminar_seq.txt: a * ( a + a )
+The symbols in the sequence are separated by spaces.
+
+The output is in output/seminar_seq_productions.txt:
+string of productions: 1 4 8 5 7 1 4 8 6 2 4 8 6 3 6 3
+The file also has the derivation written out step by step, the parse tree table, FIRST, FOLLOW and the LL(1) table, so the result can be checked by hand against the seminar.
+Another grammar or sequence can be tested by changing these two files.
+
+
+5. Requirement 2: the mini language
+
+5.1 The grammar
+
+The grammar is in grammar.txt. It is the grammar from Lab 6, with three kinds of changes so that it is LL(1). Running the parser on the Lab 6 grammar shows exactly what had to be changed: it reports conflicts such as M[statement, identifier] having both 5 and 12, M[variable, identifier] having both 17 and 18, and M[add_expr, identifier] having both 36 and 37.
+
+The changes are:
+- The left recursion in add_expr, mul_expr and math_expr was removed. For example, add_expr -> add_expr add_op mul_expr | mul_expr became expression -> mul_expr add_rest and add_rest -> add_op mul_expr add_rest | epsilon. The language and the operator levels stay the same.
+- Assignment and function call both start with an identifier, so they were left factored into one statement: id_stmt -> identifier id_stmt_rest, where id_stmt_rest is INHERITS expression, AT term INHERITS expression, or FROM arguments_opt TOO.
+- In the same way, variable -> identifier | identifier AT term became variable -> identifier variable_rest, and term -> identifier | function_call | squad_access became term -> identifier term_rest, where term_rest is AT term, FROM arguments_opt TOO, or epsilon.
+
+The parser finds no conflicts for this grammar, so it is LL(1). FIRST, FOLLOW and the whole table are written to output/grammar_ll1_table.txt.
+
+The productions (the numbers are the ones in the output):
+1. program -> statement_list
+2. statement_list -> statement statement_list
+3. statement_list -> epsilon
+4. statement -> decl_stmt
+5. statement -> id_stmt
+6. statement -> input_stmt
+7. statement -> output_stmt
+8. statement -> if_stmt
+9. statement -> while_stmt
+10. statement -> def_stmt
+11. statement -> return_stmt
+12. decl_stmt -> RECRUIT identifier AS type
+13. type -> NUMBER
+14. type -> SQUAD
+15. id_stmt -> identifier id_stmt_rest
+16. id_stmt_rest -> INHERITS expression
+17. id_stmt_rest -> AT term INHERITS expression
+18. id_stmt_rest -> FROM arguments_opt TOO
+19. input_stmt -> SHOVE variable
+20. variable -> identifier variable_rest
+21. variable_rest -> AT term
+22. variable_rest -> epsilon
+23. output_stmt -> GRADES expression expression_tail
+24. expression_tail -> AND expression expression_tail
+25. expression_tail -> epsilon
+26. return_stmt -> STEAL expression
+27. if_stmt -> CONVICTED condition GUILTY statement_list else_part APOCALYPSE
+28. else_part -> INNOCENT statement_list
+29. else_part -> epsilon
+30. while_stmt -> GRIND condition NONSTOP statement_list APOCALYPSE
+31. def_stmt -> CREATE identifier FROM parameters_opt TOO GENESIS statement_list APOCALYPSE
+32. parameters_opt -> parameters
+33. parameters_opt -> epsilon
+34. parameters -> identifier parameters_tail
+35. parameters_tail -> AND identifier parameters_tail
+36. parameters_tail -> epsilon
+37. expression -> mul_expr add_rest
+38. add_rest -> add_op mul_expr add_rest
+39. add_rest -> epsilon
+40. mul_expr -> math_expr mul_rest
+41. mul_rest -> mul_op math_expr mul_rest
+42. mul_rest -> epsilon
+43. math_expr -> term math_rest
+44. math_rest -> math_op term math_rest
+45. math_rest -> epsilon
+46. term -> identifier term_rest
+47. term -> constant
+48. term -> FROM expression TOO
+49. term -> squad_literal
+50. term_rest -> AT term
+51. term_rest -> FROM arguments_opt TOO
+52. term_rest -> epsilon
+53. squad_literal -> GANG arguments_opt SCATTER
+54. arguments_opt -> arguments
+55. arguments_opt -> epsilon
+56. arguments -> expression arguments_tail
+57. arguments_tail -> AND expression arguments_tail
+58. arguments_tail -> epsilon
+59. condition -> expression comparison_op expression
+60. add_op -> ANNEX
+61. add_op -> INDEPENDENCE
+62. mul_op -> MULTIPLY
+63. mul_op -> SPLIT
+64. mul_op -> BONUS
+65. math_op -> SIMILARITY
+66. math_op -> DIFF
+67. math_op -> STATS
+68. comparison_op -> SAME
+69. comparison_op -> OPPOSE
+70. comparison_op -> MOG
+71. comparison_op -> MOGGED
+72. comparison_op -> HTN
+73. comparison_op -> LTN
+
+5.2 From the PIF to the parser
+
+parser.py calls scan() from the Lab 5 scanner, which writes the PIF, ST and errors files as before. If there are lexical errors, the program is not parsed.
+Otherwise, every PIF entry becomes one token of the input sequence. The token id (code 0) becomes identifier, const (code 1) becomes constant, and a reserved word stays the word itself. The value of an identifier or constant is taken from the ST using the position in the PIF, so the tree can show the real names.
+
+5.3 Output
+
+For a program pN.txt, the parser writes output/pN_tree.txt, which contains the string of productions (leftmost derivation) and the parse tree as the father and sibling table.
+
+The beginning of the table for p1.txt:
+index | info | father | right sibling
+1 | program | 0 | 0
+2 | statement_list | 1 | 0
+3 | statement | 2 | 4
+4 | statement_list | 2 | 0
+5 | def_stmt | 3 | 0
+6 | CREATE | 5 | 7
+7 | identifier (compare_power_and_lcm) | 5 | 8
+8 | FROM | 5 | 9
+9 | parameters_opt | 5 | 10
+...
+Node 2 (statement_list) has two children, node 3 (statement) and node 4 (statement_list), so the right sibling of 3 is 4. Node 5 (def_stmt) is the only child of node 3 and its children are nodes 6 to 13.
+
+p1.txt is parsed with 80 productions and the tree has 139 nodes. p2.txt is parsed with 700 productions and the tree has 1157 nodes.
+p_err.txt has lexical errors, so it is not parsed.
+p_syntax_err.txt has a missing operand (y INHERITS x ANNEX), and the parser outputs:
+syntax error at line 6: got GRADES, expected one of: FROM, GANG, constant, identifier
+
+
+6. Files and how to run
+
+ll1.py - the LL(1) parser (grammar, FIRST, FOLLOW, table, parsing, tree) and requirement 1
+parser.py - requirement 2, connects the scanner and the LL(1) parser
+grammar.txt - the grammar of the mini language (LL(1) version)
+seminar_grammar.txt, seminar_seq.txt - the input for requirement 1
+scanner.py, fa.py, rg.py, transform.py, classes.txt, identifier_fa.txt, constant_rg.txt, symbol_table.py, symbol_table.c, tokens.txt - the scanner from Lab 5, unchanged
+p1.txt, p2.txt, p_err.txt, p_syntax_err.txt - test programs
+output/ - the results
+
+Commands (in the L7 folder):
+py -3.12 ll1.py seminar_grammar.txt seminar_seq.txt
+py -3.12 parser.py p1.txt
+py -3.12 parser.py p2.txt
+py -3.12 parser.py p_err.txt
+py -3.12 parser.py p_syntax_err.txt

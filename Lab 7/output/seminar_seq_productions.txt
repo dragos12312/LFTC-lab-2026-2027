@@ -1,0 +1,96 @@
+sequence: a * ( a + a )
+
+sequence accepted
+string of productions: 1 4 8 5 7 1 4 8 6 2 4 8 6 3 6 3
+
+derivation (leftmost):
+E
+=> T E'
+=> F T' E'
+=> a T' E'
+=> a * F T' E'
+=> a * ( E ) T' E'
+=> a * ( T E' ) T' E'
+=> a * ( F T' E' ) T' E'
+=> a * ( a T' E' ) T' E'
+=> a * ( a E' ) T' E'
+=> a * ( a + T E' ) T' E'
+=> a * ( a + F T' E' ) T' E'
+=> a * ( a + a T' E' ) T' E'
+=> a * ( a + a E' ) T' E'
+=> a * ( a + a ) T' E'
+=> a * ( a + a ) E'
+=> a * ( a + a )
+
+parse tree:
+index | info | father | right sibling
+1 | E | 0 | 0
+2 | T | 1 | 3
+3 | E' | 1 | 0
+4 | F | 2 | 5
+5 | T' | 2 | 0
+6 | a | 4 | 0
+7 | * | 5 | 8
+8 | F | 5 | 9
+9 | T' | 5 | 0
+10 | ( | 8 | 11
+11 | E | 8 | 12
+12 | ) | 8 | 0
+13 | T | 11 | 14
+14 | E' | 11 | 0
+15 | F | 13 | 16
+16 | T' | 13 | 0
+17 | a | 15 | 0
+18 | epsilon | 16 | 0
+19 | + | 14 | 20
+20 | T | 14 | 21
+21 | E' | 14 | 0
+22 | F | 20 | 23
+23 | T' | 20 | 0
+24 | a | 22 | 0
+25 | epsilon | 23 | 0
+26 | epsilon | 21 | 0
+27 | epsilon | 9 | 0
+28 | epsilon | 3 | 0
+
+productions:
+1. E -> T E'
+2. E' -> + T E'
+3. E' -> epsilon
+4. T -> F T'
+5. T' -> * F T'
+6. T' -> epsilon
+7. F -> ( E )
+8. F -> a
+
+FIRST:
+FIRST(E) = { (, a }
+FIRST(E') = { +, epsilon }
+FIRST(T) = { (, a }
+FIRST(T') = { *, epsilon }
+FIRST(F) = { (, a }
+
+FOLLOW:
+FOLLOW(E) = { $, ) }
+FOLLOW(E') = { $, ) }
+FOLLOW(T) = { $, ), + }
+FOLLOW(T') = { $, ), + }
+FOLLOW(F) = { $, ), *, + }
+
+ll(1) table (only the cells that are not empty, the rest are errors):
+M[E, (] = 1
+M[E, a] = 1
+M[E', $] = 3
+M[E', )] = 3
+M[E', +] = 2
+M[T, (] = 4
+M[T, a] = 4
+M[T', $] = 6
+M[T', )] = 6
+M[T', *] = 5
+M[T', +] = 6
+M[F, (] = 7
+M[F, a] = 8
+for a terminal on the stack: M[a, a] = pop, M[$, $] = accept
+
+no conflicts, the grammar is ll(1)

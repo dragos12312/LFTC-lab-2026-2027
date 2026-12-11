@@ -1,0 +1,82 @@
+# grammar for the mini language, lab 7 (ll(1) version)
+# one production per line, numbered from 1 in this order
+# you can also write a | b on one line, then every alternative gets its own number
+# the nonterminals are the symbols on the left of ->, everything else is a terminal
+# identifier and constant are the tokens from the PIF, epsilon means the empty string
+# the start symbol is the left side of the first production
+# its the lab 6 grammar but changed so ll(1) works: no left recursion and no two
+# productions of the same nonterminal starting with the same token (see documentation)
+
+program -> statement_list
+statement_list -> statement statement_list
+statement_list -> epsilon
+statement -> decl_stmt
+statement -> id_stmt
+statement -> input_stmt
+statement -> output_stmt
+statement -> if_stmt
+statement -> while_stmt
+statement -> def_stmt
+statement -> return_stmt
+decl_stmt -> RECRUIT identifier AS type
+type -> NUMBER
+type -> SQUAD
+id_stmt -> identifier id_stmt_rest
+id_stmt_rest -> INHERITS expression
+id_stmt_rest -> AT term INHERITS expression
+id_stmt_rest -> FROM arguments_opt TOO
+input_stmt -> SHOVE variable
+variable -> identifier variable_rest
+variable_rest -> AT term
+variable_rest -> epsilon
+output_stmt -> GRADES expression expression_tail
+expression_tail -> AND expression expression_tail
+expression_tail -> epsilon
+return_stmt -> STEAL expression
+if_stmt -> CONVICTED condition GUILTY statement_list else_part APOCALYPSE
+else_part -> INNOCENT statement_list
+else_part -> epsilon
+while_stmt -> GRIND condition NONSTOP statement_list APOCALYPSE
+def_stmt -> CREATE identifier FROM parameters_opt TOO GENESIS statement_list APOCALYPSE
+parameters_opt -> parameters
+parameters_opt -> epsilon
+parameters -> identifier parameters_tail
+parameters_tail -> AND identifier parameters_tail
+parameters_tail -> epsilon
+expression -> mul_expr add_rest
+add_rest -> add_op mul_expr add_rest
+add_rest -> epsilon
+mul_expr -> math_expr mul_rest
+mul_rest -> mul_op math_expr mul_rest
+mul_rest -> epsilon
+math_expr -> term math_rest
+math_rest -> math_op term math_rest
+math_rest -> epsilon
+term -> identifier term_rest
+term -> constant
+term -> FROM expression TOO
+term -> squad_literal
+term_rest -> AT term
+term_rest -> FROM arguments_opt TOO
+term_rest -> epsilon
+squad_literal -> GANG arguments_opt SCATTER
+arguments_opt -> arguments
+arguments_opt -> epsilon
+arguments -> expression arguments_tail
+arguments_tail -> AND expression arguments_tail
+arguments_tail -> epsilon
+condition -> expression comparison_op expression
+add_op -> ANNEX
+add_op -> INDEPENDENCE
+mul_op -> MULTIPLY
+mul_op -> SPLIT
+mul_op -> BONUS
+math_op -> SIMILARITY
+math_op -> DIFF
+math_op -> STATS
+comparison_op -> SAME
+comparison_op -> OPPOSE
+comparison_op -> MOG
+comparison_op -> MOGGED
+comparison_op -> HTN
+comparison_op -> LTN

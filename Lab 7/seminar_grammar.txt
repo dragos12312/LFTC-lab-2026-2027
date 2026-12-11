@@ -1,0 +1,8 @@
+# grammar from the seminar (the classic expression grammar for ll(1))
+# E is the start symbol, a stands for any operand, epsilon is the empty string
+# symbols are separated by spaces, so ( and ) have to have spaces around them
+E -> T E'
+E' -> + T E' | epsilon
+T -> F T'
+T' -> * F T' | epsilon
+F -> ( E ) | a

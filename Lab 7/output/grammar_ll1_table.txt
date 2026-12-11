@@ -1,0 +1,392 @@
+productions:
+1. program -> statement_list
+2. statement_list -> statement statement_list
+3. statement_list -> epsilon
+4. statement -> decl_stmt
+5. statement -> id_stmt
+6. statement -> input_stmt
+7. statement -> output_stmt
+8. statement -> if_stmt
+9. statement -> while_stmt
+10. statement -> def_stmt
+11. statement -> return_stmt
+12. decl_stmt -> RECRUIT identifier AS type
+13. type -> NUMBER
+14. type -> SQUAD
+15. id_stmt -> identifier id_stmt_rest
+16. id_stmt_rest -> INHERITS expression
+17. id_stmt_rest -> AT term INHERITS expression
+18. id_stmt_rest -> FROM arguments_opt TOO
+19. input_stmt -> SHOVE variable
+20. variable -> identifier variable_rest
+21. variable_rest -> AT term
+22. variable_rest -> epsilon
+23. output_stmt -> GRADES expression expression_tail
+24. expression_tail -> AND expression expression_tail
+25. expression_tail -> epsilon
+26. return_stmt -> STEAL expression
+27. if_stmt -> CONVICTED condition GUILTY statement_list else_part APOCALYPSE
+28. else_part -> INNOCENT statement_list
+29. else_part -> epsilon
+30. while_stmt -> GRIND condition NONSTOP statement_list APOCALYPSE
+31. def_stmt -> CREATE identifier FROM parameters_opt TOO GENESIS statement_list APOCALYPSE
+32. parameters_opt -> parameters
+33. parameters_opt -> epsilon
+34. parameters -> identifier parameters_tail
+35. parameters_tail -> AND identifier parameters_tail
+36. parameters_tail -> epsilon
+37. expression -> mul_expr add_rest
+38. add_rest -> add_op mul_expr add_rest
+39. add_rest -> epsilon
+40. mul_expr -> math_expr mul_rest
+41. mul_rest -> mul_op math_expr mul_rest
+42. mul_rest -> epsilon
+43. math_expr -> term math_rest
+44. math_rest -> math_op term math_rest
+45. math_rest -> epsilon
+46. term -> identifier term_rest
+47. term -> constant
+48. term -> FROM expression TOO
+49. term -> squad_literal
+50. term_rest -> AT term
+51. term_rest -> FROM arguments_opt TOO
+52. term_rest -> epsilon
+53. squad_literal -> GANG arguments_opt SCATTER
+54. arguments_opt -> arguments
+55. arguments_opt -> epsilon
+56. arguments -> expression arguments_tail
+57. arguments_tail -> AND expression arguments_tail
+58. arguments_tail -> epsilon
+59. condition -> expression comparison_op expression
+60. add_op -> ANNEX
+61. add_op -> INDEPENDENCE
+62. mul_op -> MULTIPLY
+63. mul_op -> SPLIT
+64. mul_op -> BONUS
+65. math_op -> SIMILARITY
+66. math_op -> DIFF
+67. math_op -> STATS
+68. comparison_op -> SAME
+69. comparison_op -> OPPOSE
+70. comparison_op -> MOG
+71. comparison_op -> MOGGED
+72. comparison_op -> HTN
+73. comparison_op -> LTN
+
+FIRST:
+FIRST(program) = { CONVICTED, CREATE, GRADES, GRIND, RECRUIT, SHOVE, STEAL, epsilon, identifier }
+FIRST(statement_list) = { CONVICTED, CREATE, GRADES, GRIND, RECRUIT, SHOVE, STEAL, epsilon, identifier }
+FIRST(statement) = { CONVICTED, CREATE, GRADES, GRIND, RECRUIT, SHOVE, STEAL, identifier }
+FIRST(decl_stmt) = { RECRUIT }
+FIRST(type) = { NUMBER, SQUAD }
+FIRST(id_stmt) = { identifier }
+FIRST(id_stmt_rest) = { AT, FROM, INHERITS }
+FIRST(input_stmt) = { SHOVE }
+FIRST(variable) = { identifier }
+FIRST(variable_rest) = { AT, epsilon }
+FIRST(output_stmt) = { GRADES }
+FIRST(expression_tail) = { AND, epsilon }
+FIRST(return_stmt) = { STEAL }
+FIRST(if_stmt) = { CONVICTED }
+FIRST(else_part) = { INNOCENT, epsilon }
+FIRST(while_stmt) = { GRIND }
+FIRST(def_stmt) = { CREATE }
+FIRST(parameters_opt) = { epsilon, identifier }
+FIRST(parameters) = { identifier }
+FIRST(parameters_tail) = { AND, epsilon }
+FIRST(expression) = { FROM, GANG, constant, identifier }
+FIRST(add_rest) = { ANNEX, INDEPENDENCE, epsilon }
+FIRST(mul_expr) = { FROM, GANG, constant, identifier }
+FIRST(mul_rest) = { BONUS, MULTIPLY, SPLIT, epsilon }
+FIRST(math_expr) = { FROM, GANG, constant, identifier }
+FIRST(math_rest) = { DIFF, SIMILARITY, STATS, epsilon }
+FIRST(term) = { FROM, GANG, constant, identifier }
+FIRST(term_rest) = { AT, FROM, epsilon }
+FIRST(squad_literal) = { GANG }
+FIRST(arguments_opt) = { FROM, GANG, constant, epsilon, identifier }
+FIRST(arguments) = { FROM, GANG, constant, identifier }
+FIRST(arguments_tail) = { AND, epsilon }
+FIRST(condition) = { FROM, GANG, constant, identifier }
+FIRST(add_op) = { ANNEX, INDEPENDENCE }
+FIRST(mul_op) = { BONUS, MULTIPLY, SPLIT }
+FIRST(math_op) = { DIFF, SIMILARITY, STATS }
+FIRST(comparison_op) = { HTN, LTN, MOG, MOGGED, OPPOSE, SAME }
+
+FOLLOW:
+FOLLOW(program) = { $ }
+FOLLOW(statement_list) = { $, APOCALYPSE, INNOCENT }
+FOLLOW(statement) = { $, APOCALYPSE, CONVICTED, CREATE, GRADES, GRIND, INNOCENT, RECRUIT, SHOVE, STEAL, identifier }
+FOLLOW(decl_stmt) = { $, APOCALYPSE, CONVICTED, CREATE, GRADES, GRIND, INNOCENT, RECRUIT, SHOVE, STEAL, identifier }
+FOLLOW(type) = { $, APOCALYPSE, CONVICTED, CREATE, GRADES, GRIND, INNOCENT, RECRUIT, SHOVE, STEAL, identifier }
+FOLLOW(id_stmt) = { $, APOCALYPSE, CONVICTED, CREATE, GRADES, GRIND, INNOCENT, RECRUIT, SHOVE, STEAL, identifier }
+FOLLOW(id_stmt_rest) = { $, APOCALYPSE, CONVICTED, CREATE, GRADES, GRIND, INNOCENT, RECRUIT, SHOVE, STEAL, identifier }
+FOLLOW(input_stmt) = { $, APOCALYPSE, CONVICTED, CREATE, GRADES, GRIND, INNOCENT, RECRUIT, SHOVE, STEAL, identifier }
+FOLLOW(variable) = { $, APOCALYPSE, CONVICTED, CREATE, GRADES, GRIND, INNOCENT, RECRUIT, SHOVE, STEAL, identifier }
+FOLLOW(variable_rest) = { $, APOCALYPSE, CONVICTED, CREATE, GRADES, GRIND, INNOCENT, RECRUIT, SHOVE, STEAL, identifier }
+FOLLOW(output_stmt) = { $, APOCALYPSE, CONVICTED, CREATE, GRADES, GRIND, INNOCENT, RECRUIT, SHOVE, STEAL, identifier }
+FOLLOW(expression_tail) = { $, APOCALYPSE, CONVICTED, CREATE, GRADES, GRIND, INNOCENT, RECRUIT, SHOVE, STEAL, identifier }
+FOLLOW(return_stmt) = { $, APOCALYPSE, CONVICTED, CREATE, GRADES, GRIND, INNOCENT, RECRUIT, SHOVE, STEAL, identifier }
+FOLLOW(if_stmt) = { $, APOCALYPSE, CONVICTED, CREATE, GRADES, GRIND, INNOCENT, RECRUIT, SHOVE, STEAL, identifier }
+FOLLOW(else_part) = { APOCALYPSE }
+FOLLOW(while_stmt) = { $, APOCALYPSE, CONVICTED, CREATE, GRADES, GRIND, INNOCENT, RECRUIT, SHOVE, STEAL, identifier }
+FOLLOW(def_stmt) = { $, APOCALYPSE, CONVICTED, CREATE, GRADES, GRIND, INNOCENT, RECRUIT, SHOVE, STEAL, identifier }
+FOLLOW(parameters_opt) = { TOO }
+FOLLOW(parameters) = { TOO }
+FOLLOW(parameters_tail) = { TOO }
+FOLLOW(expression) = { $, AND, APOCALYPSE, CONVICTED, CREATE, GRADES, GRIND, GUILTY, HTN, INNOCENT, LTN, MOG, MOGGED, NONSTOP, OPPOSE, RECRUIT, SAME, SCATTER, SHOVE, STEAL, TOO, identifier }
+FOLLOW(add_rest) = { $, AND, APOCALYPSE, CONVICTED, CREATE, GRADES, GRIND, GUILTY, HTN, INNOCENT, LTN, MOG, MOGGED, NONSTOP, OPPOSE, RECRUIT, SAME, SCATTER, SHOVE, STEAL, TOO, identifier }
+FOLLOW(mul_expr) = { $, AND, ANNEX, APOCALYPSE, CONVICTED, CREATE, GRADES, GRIND, GUILTY, HTN, INDEPENDENCE, INNOCENT, LTN, MOG, MOGGED, NONSTOP, OPPOSE, RECRUIT, SAME, SCATTER, SHOVE, STEAL, TOO, identifier }
+FOLLOW(mul_rest) = { $, AND, ANNEX, APOCALYPSE, CONVICTED, CREATE, GRADES, GRIND, GUILTY, HTN, INDEPENDENCE, INNOCENT, LTN, MOG, MOGGED, NONSTOP, OPPOSE, RECRUIT, SAME, SCATTER, SHOVE, STEAL, TOO, identifier }
+FOLLOW(math_expr) = { $, AND, ANNEX, APOCALYPSE, BONUS, CONVICTED, CREATE, GRADES, GRIND, GUILTY, HTN, INDEPENDENCE, INNOCENT, LTN, MOG, MOGGED, MULTIPLY, NONSTOP, OPPOSE, RECRUIT, SAME, SCATTER, SHOVE, SPLIT, STEAL, TOO, identifier }
+FOLLOW(math_rest) = { $, AND, ANNEX, APOCALYPSE, BONUS, CONVICTED, CREATE, GRADES, GRIND, GUILTY, HTN, INDEPENDENCE, INNOCENT, LTN, MOG, MOGGED, MULTIPLY, NONSTOP, OPPOSE, RECRUIT, SAME, SCATTER, SHOVE, SPLIT, STEAL, TOO, identifier }
+FOLLOW(term) = { $, AND, ANNEX, APOCALYPSE, BONUS, CONVICTED, CREATE, DIFF, GRADES, GRIND, GUILTY, HTN, INDEPENDENCE, INHERITS, INNOCENT, LTN, MOG, MOGGED, MULTIPLY, NONSTOP, OPPOSE, RECRUIT, SAME, SCATTER, SHOVE, SIMILARITY, SPLIT, STATS, STEAL, TOO, identifier }
+FOLLOW(term_rest) = { $, AND, ANNEX, APOCALYPSE, BONUS, CONVICTED, CREATE, DIFF, GRADES, GRIND, GUILTY, HTN, INDEPENDENCE, INHERITS, INNOCENT, LTN, MOG, MOGGED, MULTIPLY, NONSTOP, OPPOSE, RECRUIT, SAME, SCATTER, SHOVE, SIMILARITY, SPLIT, STATS, STEAL, TOO, identifier }
+FOLLOW(squad_literal) = { $, AND, ANNEX, APOCALYPSE, BONUS, CONVICTED, CREATE, DIFF, GRADES, GRIND, GUILTY, HTN, INDEPENDENCE, INHERITS, INNOCENT, LTN, MOG, MOGGED, MULTIPLY, NONSTOP, OPPOSE, RECRUIT, SAME, SCATTER, SHOVE, SIMILARITY, SPLIT, STATS, STEAL, TOO, identifier }
+FOLLOW(arguments_opt) = { SCATTER, TOO }
+FOLLOW(arguments) = { SCATTER, TOO }
+FOLLOW(arguments_tail) = { SCATTER, TOO }
+FOLLOW(condition) = { GUILTY, NONSTOP }
+FOLLOW(add_op) = { FROM, GANG, constant, identifier }
+FOLLOW(mul_op) = { FROM, GANG, constant, identifier }
+FOLLOW(math_op) = { FROM, GANG, constant, identifier }
+FOLLOW(comparison_op) = { FROM, GANG, constant, identifier }
+
+ll(1) table (only the cells that are not empty, the rest are errors):
+M[program, $] = 1
+M[program, CONVICTED] = 1
+M[program, CREATE] = 1
+M[program, GRADES] = 1
+M[program, GRIND] = 1
+M[program, RECRUIT] = 1
+M[program, SHOVE] = 1
+M[program, STEAL] = 1
+M[program, identifier] = 1
+M[statement_list, $] = 3
+M[statement_list, APOCALYPSE] = 3
+M[statement_list, CONVICTED] = 2
+M[statement_list, CREATE] = 2
+M[statement_list, GRADES] = 2
+M[statement_list, GRIND] = 2
+M[statement_list, INNOCENT] = 3
+M[statement_list, RECRUIT] = 2
+M[statement_list, SHOVE] = 2
+M[statement_list, STEAL] = 2
+M[statement_list, identifier] = 2
+M[statement, CONVICTED] = 8
+M[statement, CREATE] = 10
+M[statement, GRADES] = 7
+M[statement, GRIND] = 9
+M[statement, RECRUIT] = 4
+M[statement, SHOVE] = 6
+M[statement, STEAL] = 11
+M[statement, identifier] = 5
+M[decl_stmt, RECRUIT] = 12
+M[type, NUMBER] = 13
+M[type, SQUAD] = 14
+M[id_stmt, identifier] = 15
+M[id_stmt_rest, AT] = 17
+M[id_stmt_rest, FROM] = 18
+M[id_stmt_rest, INHERITS] = 16
+M[input_stmt, SHOVE] = 19
+M[variable, identifier] = 20
+M[variable_rest, $] = 22
+M[variable_rest, APOCALYPSE] = 22
+M[variable_rest, AT] = 21
+M[variable_rest, CONVICTED] = 22
+M[variable_rest, CREATE] = 22
+M[variable_rest, GRADES] = 22
+M[variable_rest, GRIND] = 22
+M[variable_rest, INNOCENT] = 22
+M[variable_rest, RECRUIT] = 22
+M[variable_rest, SHOVE] = 22
+M[variable_rest, STEAL] = 22
+M[variable_rest, identifier] = 22
+M[output_stmt, GRADES] = 23
+M[expression_tail, $] = 25
+M[expression_tail, AND] = 24
+M[expression_tail, APOCALYPSE] = 25
+M[expression_tail, CONVICTED] = 25
+M[expression_tail, CREATE] = 25
+M[expression_tail, GRADES] = 25
+M[expression_tail, GRIND] = 25
+M[expression_tail, INNOCENT] = 25
+M[expression_tail, RECRUIT] = 25
+M[expression_tail, SHOVE] = 25
+M[expression_tail, STEAL] = 25
+M[expression_tail, identifier] = 25
+M[return_stmt, STEAL] = 26
+M[if_stmt, CONVICTED] = 27
+M[else_part, APOCALYPSE] = 29
+M[else_part, INNOCENT] = 28
+M[while_stmt, GRIND] = 30
+M[def_stmt, CREATE] = 31
+M[parameters_opt, TOO] = 33
+M[parameters_opt, identifier] = 32
+M[parameters, identifier] = 34
+M[parameters_tail, AND] = 35
+M[parameters_tail, TOO] = 36
+M[expression, FROM] = 37
+M[expression, GANG] = 37
+M[expression, constant] = 37
+M[expression, identifier] = 37
+M[add_rest, $] = 39
+M[add_rest, AND] = 39
+M[add_rest, ANNEX] = 38
+M[add_rest, APOCALYPSE] = 39
+M[add_rest, CONVICTED] = 39
+M[add_rest, CREATE] = 39
+M[add_rest, GRADES] = 39
+M[add_rest, GRIND] = 39
+M[add_rest, GUILTY] = 39
+M[add_rest, HTN] = 39
+M[add_rest, INDEPENDENCE] = 38
+M[add_rest, INNOCENT] = 39
+M[add_rest, LTN] = 39
+M[add_rest, MOG] = 39
+M[add_rest, MOGGED] = 39
+M[add_rest, NONSTOP] = 39
+M[add_rest, OPPOSE] = 39
+M[add_rest, RECRUIT] = 39
+M[add_rest, SAME] = 39
+M[add_rest, SCATTER] = 39
+M[add_rest, SHOVE] = 39
+M[add_rest, STEAL] = 39
+M[add_rest, TOO] = 39
+M[add_rest, identifier] = 39
+M[mul_expr, FROM] = 40
+M[mul_expr, GANG] = 40
+M[mul_expr, constant] = 40
+M[mul_expr, identifier] = 40
+M[mul_rest, $] = 42
+M[mul_rest, AND] = 42
+M[mul_rest, ANNEX] = 42
+M[mul_rest, APOCALYPSE] = 42
+M[mul_rest, BONUS] = 41
+M[mul_rest, CONVICTED] = 42
+M[mul_rest, CREATE] = 42
+M[mul_rest, GRADES] = 42
+M[mul_rest, GRIND] = 42
+M[mul_rest, GUILTY] = 42
+M[mul_rest, HTN] = 42
+M[mul_rest, INDEPENDENCE] = 42
+M[mul_rest, INNOCENT] = 42
+M[mul_rest, LTN] = 42
+M[mul_rest, MOG] = 42
+M[mul_rest, MOGGED] = 42
+M[mul_rest, MULTIPLY] = 41
+M[mul_rest, NONSTOP] = 42
+M[mul_rest, OPPOSE] = 42
+M[mul_rest, RECRUIT] = 42
+M[mul_rest, SAME] = 42
+M[mul_rest, SCATTER] = 42
+M[mul_rest, SHOVE] = 42
+M[mul_rest, SPLIT] = 41
+M[mul_rest, STEAL] = 42
+M[mul_rest, TOO] = 42
+M[mul_rest, identifier] = 42
+M[math_expr, FROM] = 43
+M[math_expr, GANG] = 43
+M[math_expr, constant] = 43
+M[math_expr, identifier] = 43
+M[math_rest, $] = 45
+M[math_rest, AND] = 45
+M[math_rest, ANNEX] = 45
+M[math_rest, APOCALYPSE] = 45
+M[math_rest, BONUS] = 45
+M[math_rest, CONVICTED] = 45
+M[math_rest, CREATE] = 45
+M[math_rest, DIFF] = 44
+M[math_rest, GRADES] = 45
+M[math_rest, GRIND] = 45
+M[math_rest, GUILTY] = 45
+M[math_rest, HTN] = 45
+M[math_rest, INDEPENDENCE] = 45
+M[math_rest, INNOCENT] = 45
+M[math_rest, LTN] = 45
+M[math_rest, MOG] = 45
+M[math_rest, MOGGED] = 45
+M[math_rest, MULTIPLY] = 45
+M[math_rest, NONSTOP] = 45
+M[math_rest, OPPOSE] = 45
+M[math_rest, RECRUIT] = 45
+M[math_rest, SAME] = 45
+M[math_rest, SCATTER] = 45
+M[math_rest, SHOVE] = 45
+M[math_rest, SIMILARITY] = 44
+M[math_rest, SPLIT] = 45
+M[math_rest, STATS] = 44
+M[math_rest, STEAL] = 45
+M[math_rest, TOO] = 45
+M[math_rest, identifier] = 45
+M[term, FROM] = 48
+M[term, GANG] = 49
+M[term, constant] = 47
+M[term, identifier] = 46
+M[term_rest, $] = 52
+M[term_rest, AND] = 52
+M[term_rest, ANNEX] = 52
+M[term_rest, APOCALYPSE] = 52
+M[term_rest, AT] = 50
+M[term_rest, BONUS] = 52
+M[term_rest, CONVICTED] = 52
+M[term_rest, CREATE] = 52
+M[term_rest, DIFF] = 52
+M[term_rest, FROM] = 51
+M[term_rest, GRADES] = 52
+M[term_rest, GRIND] = 52
+M[term_rest, GUILTY] = 52
+M[term_rest, HTN] = 52
+M[term_rest, INDEPENDENCE] = 52
+M[term_rest, INHERITS] = 52
+M[term_rest, INNOCENT] = 52
+M[term_rest, LTN] = 52
+M[term_rest, MOG] = 52
+M[term_rest, MOGGED] = 52
+M[term_rest, MULTIPLY] = 52
+M[term_rest, NONSTOP] = 52
+M[term_rest, OPPOSE] = 52
+M[term_rest, RECRUIT] = 52
+M[term_rest, SAME] = 52
+M[term_rest, SCATTER] = 52
+M[term_rest, SHOVE] = 52
+M[term_rest, SIMILARITY] = 52
+M[term_rest, SPLIT] = 52
+M[term_rest, STATS] = 52
+M[term_rest, STEAL] = 52
+M[term_rest, TOO] = 52
+M[term_rest, identifier] = 52
+M[squad_literal, GANG] = 53
+M[arguments_opt, FROM] = 54
+M[arguments_opt, GANG] = 54
+M[arguments_opt, SCATTER] = 55
+M[arguments_opt, TOO] = 55
+M[arguments_opt, constant] = 54
+M[arguments_opt, identifier] = 54
+M[arguments, FROM] = 56
+M[arguments, GANG] = 56
+M[arguments, constant] = 56
+M[arguments, identifier] = 56
+M[arguments_tail, AND] = 57
+M[arguments_tail, SCATTER] = 58
+M[arguments_tail, TOO] = 58
+M[condition, FROM] = 59
+M[condition, GANG] = 59
+M[condition, constant] = 59
+M[condition, identifier] = 59
+M[add_op, ANNEX] = 60
+M[add_op, INDEPENDENCE] = 61
+M[mul_op, BONUS] = 64
+M[mul_op, MULTIPLY] = 62
+M[mul_op, SPLIT] = 63
+M[math_op, DIFF] = 66
+M[math_op, SIMILARITY] = 65
+M[math_op, STATS] = 67
+M[comparison_op, HTN] = 72
+M[comparison_op, LTN] = 73
+M[comparison_op, MOG] = 70
+M[comparison_op, MOGGED] = 71
+M[comparison_op, OPPOSE] = 69
+M[comparison_op, SAME] = 68
+for a terminal on the stack: M[a, a] = pop, M[$, $] = accept
+
+no conflicts, the grammar is ll(1)

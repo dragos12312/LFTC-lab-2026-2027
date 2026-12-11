@@ -1,0 +1,1 @@
+syntax error at line 6: got GRADES, expected one of: FROM, GANG, constant, identifier

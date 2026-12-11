@@ -1,0 +1,145 @@
+program is syntactically correct
+string of productions (leftmost derivation, 80 steps):
+1 2 10 31 32 34 35 36 2 8 27 59 37 40 43 46 52 44 67 46 52 45 42 39 70 37 40 43 46 52 44 66 46 52 45 42 39 2 11 26 37 40 43 47 45 42 39 3 28 2 11 26 37 40 43 47 45 42 39 3 3 2 4 12 13 2 4 12 13 2 6 19 20 22 2 6 19 20 22 3
+
+parse tree (139 nodes), 0 means no father / no sibling:
+index | info | father | right sibling
+1 | program | 0 | 0
+2 | statement_list | 1 | 0
+3 | statement | 2 | 4
+4 | statement_list | 2 | 0
+5 | def_stmt | 3 | 0
+6 | CREATE | 5 | 7
+7 | identifier (compare_power_and_lcm) | 5 | 8
+8 | FROM | 5 | 9
+9 | parameters_opt | 5 | 10
+10 | TOO | 5 | 11
+11 | GENESIS | 5 | 12
+12 | statement_list | 5 | 13
+13 | APOCALYPSE | 5 | 0
+14 | parameters | 9 | 0
+15 | identifier (x) | 14 | 16
+16 | parameters_tail | 14 | 0
+17 | AND | 16 | 18
+18 | identifier (y) | 16 | 19
+19 | parameters_tail | 16 | 0
+20 | epsilon | 19 | 0
+21 | statement | 12 | 22
+22 | statement_list | 12 | 0
+23 | if_stmt | 21 | 0
+24 | CONVICTED | 23 | 25
+25 | condition | 23 | 26
+26 | GUILTY | 23 | 27
+27 | statement_list | 23 | 28
+28 | else_part | 23 | 29
+29 | APOCALYPSE | 23 | 0
+30 | expression | 25 | 31
+31 | comparison_op | 25 | 32
+32 | expression | 25 | 0
+33 | mul_expr | 30 | 34
+34 | add_rest | 30 | 0
+35 | math_expr | 33 | 36
+36 | mul_rest | 33 | 0
+37 | term | 35 | 38
+38 | math_rest | 35 | 0
+39 | identifier (x) | 37 | 40
+40 | term_rest | 37 | 0
+41 | epsilon | 40 | 0
+42 | math_op | 38 | 43
+43 | term | 38 | 44
+44 | math_rest | 38 | 0
+45 | STATS | 42 | 0
+46 | identifier (y) | 43 | 47
+47 | term_rest | 43 | 0
+48 | epsilon | 47 | 0
+49 | epsilon | 44 | 0
+50 | epsilon | 36 | 0
+51 | epsilon | 34 | 0
+52 | MOG | 31 | 0
+53 | mul_expr | 32 | 54
+54 | add_rest | 32 | 0
+55 | math_expr | 53 | 56
+56 | mul_rest | 53 | 0
+57 | term | 55 | 58
+58 | math_rest | 55 | 0
+59 | identifier (x) | 57 | 60
+60 | term_rest | 57 | 0
+61 | epsilon | 60 | 0
+62 | math_op | 58 | 63
+63 | term | 58 | 64
+64 | math_rest | 58 | 0
+65 | DIFF | 62 | 0
+66 | identifier (y) | 63 | 67
+67 | term_rest | 63 | 0
+68 | epsilon | 67 | 0
+69 | epsilon | 64 | 0
+70 | epsilon | 56 | 0
+71 | epsilon | 54 | 0
+72 | statement | 27 | 73
+73 | statement_list | 27 | 0
+74 | return_stmt | 72 | 0
+75 | STEAL | 74 | 76
+76 | expression | 74 | 0
+77 | mul_expr | 76 | 78
+78 | add_rest | 76 | 0
+79 | math_expr | 77 | 80
+80 | mul_rest | 77 | 0
+81 | term | 79 | 82
+82 | math_rest | 79 | 0
+83 | constant ("Power sum is larger") | 81 | 0
+84 | epsilon | 82 | 0
+85 | epsilon | 80 | 0
+86 | epsilon | 78 | 0
+87 | epsilon | 73 | 0
+88 | INNOCENT | 28 | 89
+89 | statement_list | 28 | 0
+90 | statement | 89 | 91
+91 | statement_list | 89 | 0
+92 | return_stmt | 90 | 0
+93 | STEAL | 92 | 94
+94 | expression | 92 | 0
+95 | mul_expr | 94 | 96
+96 | add_rest | 94 | 0
+97 | math_expr | 95 | 98
+98 | mul_rest | 95 | 0
+99 | term | 97 | 100
+100 | math_rest | 97 | 0
+101 | constant ("LCM is larger or equal") | 99 | 0
+102 | epsilon | 100 | 0
+103 | epsilon | 98 | 0
+104 | epsilon | 96 | 0
+105 | epsilon | 91 | 0
+106 | epsilon | 22 | 0
+107 | statement | 4 | 108
+108 | statement_list | 4 | 0
+109 | decl_stmt | 107 | 0
+110 | RECRUIT | 109 | 111
+111 | identifier (m) | 109 | 112
+112 | AS | 109 | 113
+113 | type | 109 | 0
+114 | NUMBER | 113 | 0
+115 | statement | 108 | 116
+116 | statement_list | 108 | 0
+117 | decl_stmt | 115 | 0
+118 | RECRUIT | 117 | 119
+119 | identifier (n) | 117 | 120
+120 | AS | 117 | 121
+121 | type | 117 | 0
+122 | NUMBER | 121 | 0
+123 | statement | 116 | 124
+124 | statement_list | 116 | 0
+125 | input_stmt | 123 | 0
+126 | SHOVE | 125 | 127
+127 | variable | 125 | 0
+128 | identifier (m) | 127 | 129
+129 | variable_rest | 127 | 0
+130 | epsilon | 129 | 0
+131 | statement | 124 | 132
+132 | statement_list | 124 | 0
+133 | input_stmt | 131 | 0
+134 | SHOVE | 133 | 135
+135 | variable | 133 | 0
+136 | identifier (n) | 135 | 137
+137 | variable_rest | 135 | 0
+138 | epsilon | 137 | 0
+139 | epsilon | 132 | 0
