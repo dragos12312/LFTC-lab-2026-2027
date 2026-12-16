@@ -1,0 +1,15 @@
+-4 is even
+6 is even
+-8 is even
+10 is even
+3 is odd
+Sum: 7
+Average: 1
+Sum times 2 minus first: 18
+GCD of all numbers: 1
+The numbers are coprime
+GCD: 2
+LCM: 12
+Power sum: 4096
+--- stderr
+--- exit code: 0

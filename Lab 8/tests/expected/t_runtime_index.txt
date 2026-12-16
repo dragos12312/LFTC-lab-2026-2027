@@ -1,0 +1,6 @@
+start
+a split b: 5
+a bonus b: 0
+--- stderr
+runtime error: index out of range
+--- exit code: 1

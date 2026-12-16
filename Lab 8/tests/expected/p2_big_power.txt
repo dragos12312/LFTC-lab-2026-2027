@@ -1,0 +1,14 @@
+2 is even
+32 is even
+64 is even
+128 is even
+256 is even
+Sum: 482
+Average: 96
+Sum times 2 minus first: 962
+GCD of all numbers: 2
+GCD: 2
+LCM: 32
+Power sum: 4294968320
+--- stderr
+--- exit code: 0

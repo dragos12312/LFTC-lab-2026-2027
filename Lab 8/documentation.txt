@@ -1,0 +1,260 @@
+Lab 8 - Translating the mini language to C with GenAI and comparing it with yacc
+
+GenAI tool used: Claude (claude.ai)
+Programs translated: p1.txt and p2.txt (the programs from the earlier labs), t_ops.txt (uses every
+operator and statement, plus edge cases) and t_runtime.txt (runtime errors). They are in programs/.
+For the time comparison I also translated very big programs made by gen_big.py (see R3).
+
+The yacc side: in Lab 6 my parser only printed the string of productions. For this lab I added
+actions to every rule of the same grammar (translator.py, still PLY, the yacc for Python), so the
+parser now writes a C file. This is the "yacc output" that the GenAI code is compared with.
+
+
+Rules of the language that the translation has to follow
+
+The documentation from Lab 1 did not say everything a translator needs, so I fixed these rules
+first. Both translations follow them.
+- NUMBER is a 64-bit integer. On overflow it wraps around (two's complement).
+- A new NUMBER starts at 0 and a new SQUAD starts empty.
+- SIMILARITY is the GCD and DIFF is the LCM. Both are never negative, and the LCM with a 0 is 0.
+- x STATS y is the power sum x^y + y^x. A negative exponent gives 0.
+- SPLIT and BONUS work like / and % in C (the result is rounded toward 0).
+- GRADES prints its values on one line, separated by one space.
+- SHOVE reads one integer from the keyboard, with no message.
+- Division by zero, an index outside the squad or an input that is not a number prints
+  "runtime error: ..." on stderr and stops the program with exit code 1.
+- A function can return a number or a string. A function with no STEAL returns nothing.
+
+
+R1. The sequence of prompts
+
+The outputs are shortened here. The full C code is in the genai folder.
+
+Prompt 1
+Input:
+I have a mini language for a compilers lab. Here is its documentation and its grammar.
+[pasted documentation.txt from Lab 1 and grammar.txt from Lab 6]
+I will give you programs written in it and I want you to translate them to C (C11, only the
+standard library, compiled with gcc). Before translating anything, tell me how you will turn each
+statement into C and what the documentation does not explain clearly.
+Output:
+It gave a plan: RECRUIT becomes a long long variable (or a struct with a pointer and a size for
+SQUAD), INHERITS becomes =, GRIND becomes while, CONVICTED becomes if/else, CREATE becomes a
+C function, STEAL becomes return, SHOVE becomes scanf, GRADES becomes one printf, and the
+operators SIMILARITY, DIFF and STATS become helper functions. It asked 7 questions: what STATS
+computes ("power sum" can mean several things), how big a NUMBER is and what happens on overflow,
+how GRADES separates the values, whether SHOVE prints a message, what to do on division by zero or
+a bad index, what type a function returns (one of my samples returns strings), and what initial
+value a variable has.
+
+Prompt 2
+Input:
+Answers: x STATS y is x^y + y^x. NUMBER is a 64-bit integer (long long). New variables start at 0
+and a squad starts empty. GRADES prints the values separated by one space and then a newline.
+SHOVE reads one integer from stdin, with no message. Division or modulo by zero and an index outside
+the squad must print "runtime error: division by zero" or "runtime error: index out of range" on
+stderr and exit with code 1. A function can return a number or a string. Now translate this
+program: [pasted p1.txt]
+Output:
+genai/p1.c. compare_power_and_lcm became a function that returns const char*, and m and n are
+long long variables in main. It listed the things it decided by itself: a negative exponent in
+STATS gives 0, GCD and LCM use absolute values, and a bad input gives "runtime error: expected a
+number". It also said that p1 reads m and n but never calls the function, so the program prints
+nothing, and that this is what the source program does.
+
+Prompt 3
+Input:
+Translate this one the same way: [pasted p2.txt]
+Output:
+genai/p2.c. It noticed that the program has its own function called gcd, so it named the helper for
+the SIMILARITY operator dsl_gcd_op to avoid a name clash. It used a Squad struct with a data pointer
+and a size, and a squad_at function that checks the index. Each GRADES became one printf with the
+values in the format string, for example printf("%lld is even\n", ...).
+
+Prompt 4
+Input:
+Translate these two test programs too: [pasted t_ops.txt] [pasted t_runtime.txt]
+Output:
+genai/t_ops.c and genai/t_runtime.c. fib became a recursive function returning long long,
+sign_name returns const char*, and show_all gets the Squad as a parameter.
+
+Prompt 5 (after the validation, see R2)
+Input:
+When I compile p2.c with -fsanitize=undefined, it reports "signed integer overflow" in dsl_pow for
+the input 2 32 64 128 256, even though the result 2^32 + 32^2 fits in a long long. For the input
+12 18 24 30 7 the result really is too big. Signed overflow is undefined behaviour in C, and in my
+language numbers should wrap around like 64-bit two's complement. Fix all the translations.
+Also t_runtime.c gives warnings about unused functions.
+Output:
+It explained that dsl_pow squared the base one extra time after the last bit of the exponent was
+used, and this extra square overflowed. It rewrote dsl_pow on unsigned long long and only squares
+the base while there are bits left. It added dsl_add, dsl_sub and dsl_mul (done on unsigned, so they
+wrap) and used them for every ANNEX, INDEPENDENCE and MULTIPLY in all files. It removed the helpers
+that t_runtime.c does not use.
+
+Prompt 6
+Input:
+For the time comparison I need very big programs. A Python script makes them by repeating one block
+N times, with K = 1..N, C1 = 12 + K % 50 and C2 = 100000 + K. A whole program has about 46000 lines,
+which is too long to paste here, so here are the header, the block and the footer:
+[pasted the three parts from gen_big.py, with {K}, {C1} and {C2} in them]
+Translate them like before (with the fixed helpers) and tell me which parts change from block to
+block, so I can put your translation in the script.
+Output:
+The helper functions, one C function per block (work_K), one declaration per block at the start of
+main (long long res_K = 0;, the same way it declared all the variables at the start of main in p2.c),
+the code of the block inside main, and the end of main. It said that only K, C1 and C2 change.
+I copied these parts into gen_big.py without changes, and the script fills in the numbers. So the
+big_N.c files are the GenAI translation, put together by the script.
+
+
+R2. Validation
+
+How I validated the generated code (validate.py does steps 2-4):
+1. I read every C file next to its program and checked that each statement was translated, in the
+   same order, with the right operator precedence (for example b ANNEX 3 MULTIPLY 5 must be
+   b + 3 * 5 and 2 STATS 1 STATS 2 must be (2 STATS 1) STATS 2).
+2. I compiled every file with gcc -std=c11 -Wall -Wextra -pedantic and wrote down the warnings.
+3. I made 14 tests (tests/tests.txt). Each one is a program plus an input, and the expected output
+   is in tests/expected (stdout, stderr and exit code). I worked out the expected outputs by hand.
+   The tests cover normal inputs, zeros, negative numbers, a power that just fits in 64 bits, a power
+   that overflows, division by zero, a bad index, a negative index and input that is not a number.
+   Every file is compiled with -O2 and must give exactly the expected output.
+4. The same tests run again on a build with -fsanitize=address,undefined. This finds undefined
+   behaviour and bad memory accesses, even when the printed output looks correct.
+   (MinGW gcc on Windows does not have the sanitizers. There, this step is skipped and the report
+   says so. I ran it on Linux.)
+
+Result before the fix: 26 of 28 test runs passed (output/validation_genai_before_fix.txt).
+Result after the fix (prompt 5): 28 of 28 passed (output/validation_genai.txt).
+
+Bug report
+
+Bug 1: dsl_pow overflows even when the result fits
+Where: the dsl_pow helper in p1.c, p2.c and t_ops.c (used by STATS).
+Found by: test p2_big_power with the sanitizers ("signed integer overflow: 4294967296 * 4294967296").
+Cause: fast exponentiation squared the base once more after the last bit of the exponent was used.
+For 2^32 the base became 2^64, which does not fit, although that value is never used.
+Effect: undefined behaviour. With gcc -O2 the printed result was still correct, so the normal tests
+did not catch it, only the sanitizer did.
+Fix: square the base only while the exponent still has bits left, and compute on unsigned (prompt 5).
+
+Bug 2: overflow of real results is undefined behaviour, but the language says it wraps
+Where: dsl_pow and every +, - and * in the generated code.
+Found by: test p2_overflow with the sanitizers (12^18 does not fit in 64 bits).
+Cause: prompt 2 only said "64-bit integer", so the GenAI used plain long long arithmetic. In C,
+signed overflow is undefined, so the result is not guaranteed.
+Effect: the printed value matched the expected value on my machine, but the compiler is allowed
+to do anything. This was partly my fault, because the rule was not in the prompt.
+Fix: dsl_add, dsl_sub and dsl_mul on unsigned long long (prompt 5).
+
+Bug 3 (warnings only): unused code
+- p1.c: "variable m set but not used" and the same for n. This is not a translation error, because
+  p1.txt really reads m and n and never uses them. I left it as it is.
+- t_ops.c and t_runtime.c were first made by reusing the helpers from p2.c, so t_runtime.c had
+  helpers it never called (dsl_lcm and dsl_stats). These were removed in prompt 5.
+
+Things that are not bugs for my programs, but are limits of the GenAI translation:
+- It gives every function one fixed C return type (long long or const char*). A function that
+  returns a number on one path and a string on another cannot be translated like this. The yacc
+  version can handle it, because there every value is a struct that knows its own type.
+- A squad passed to a function is shared, not copied (show_all gets the same data pointer). The
+  yacc version does the same, so the behaviour is the same.
+- If one GRADES calls two functions that both print something, C does not say which call runs
+  first. Both versions have this problem. None of my programs do this.
+
+
+R3. Comparison with yacc
+
+compare.py translates each program with translator.py, compiles both C files with gcc, runs them on
+the same inputs and measures the time. The full results are in output/comparison.txt, and the
+textual diffs of the small programs are in output/diff_*.txt. The times below are from my Linux
+machine. The numbers are a bit different on another computer, but the ratios stay close.
+
+Syntactic comparison
+The two versions are textually very different, but they mean the same thing. Only 14-21% of the
+lines are identical, and those are mostly braces and return statements. The main differences:
+- Types: GenAI decides the types (long long, const char*, a Squad struct). My translator does not
+  know the types, so every value is a V struct (kind, number, string, squad), and each operation is
+  a runtime function that checks the kind, for example add(v_total, at(v_nums, v_i)) instead of
+  dsl_add(total, *squad_at(&nums, i)).
+- Output: GenAI writes each GRADES as one printf with a format string ("%lld is even\n"). My
+  translator calls grades(2, at(v_nums, v_i), str("is even")), which picks the format at run time.
+- Variables: GenAI declares the variables of the main program as locals of main. My translator
+  makes them global, because the program could use them anywhere.
+- Constants: my translator wraps every constant (num(0LL), str("Sum:")). GenAI writes them
+  directly.
+- Dead code: my translator always adds return num(0); at the end of a function, even after a
+  STEAL. GenAI does not.
+- Comparisons: the condition i MOGGED count is i < count for GenAI and N(v_i) < N(v_count) for
+  my translator.
+- Runtime: my translator puts the same runtime (about 70 lines) at the top of every file. GenAI
+  only writes the helpers that a program needs (after the fix).
+
+Behavioral comparison
+All 14 small tests and all the big programs give exactly the same stdout, stderr and exit code with
+both versions, with -O0 and with -O2. This includes the runtime errors (division by zero, index out
+of range, bad input). Before the fix in prompt 5, the outputs were also the same, but the GenAI code
+had undefined behaviour that only the sanitizers showed (bugs 1 and 2).
+
+Compilation and execution time
+The big programs repeat the block from prompt 6, so I can make them as big as I want. Every block
+has a function with a loop. The loop count ("rounds") is read from the input, so gcc cannot compute
+the result at compile time. Rounds = 20000. The times are the best of 3 runs (the biggest files were
+compiled only once).
+
+Program    Mini language lines   Compile -O0 (GenAI / yacc)   Compile -O2 (GenAI / yacc)
+big_100     2305                 0.14 s / 0.48 s              0.74 s / 2.1 s
+big_1000   23005                 1.2 s / 8.2 s                7.9 s / 36.3 s
+big_2000   46005                 2.4 s / 41.6 s               17.7 s / 141.2 s
+
+Program    Run -O0 (GenAI / yacc)   Run -O2 (GenAI / yacc)
+big_100    0.04 s / 0.26 s          0.025 s / 0.024 s
+big_1000   0.37 s / 2.66 s          0.23 s / 0.23 s
+big_2000   0.84 s / 5.37 s          0.51 s / 0.50 s
+
+What I see:
+- Compiling the yacc version is always slower: 3 to 17 times slower with -O0 and 3 to 8 times slower
+  with -O2. The gap grows with the size of the program. The yacc code calls a small runtime function
+  for every operation, so gcc has more calls to process and, with -O2, a lot more to inline.
+- Without optimization (-O0), the yacc version runs about 6-7 times slower, because every operation
+  creates and checks V structs.
+- With -O2 the run times are the same. gcc inlines the small runtime functions and removes the
+  struct and the kind checks, so in the end both versions do the same arithmetic. The yacc version
+  pays for this in compile time instead.
+- The small programs (p1, p2, t_ops, t_runtime) run in about 1 ms with both versions, which is too
+  little to compare. This is why I needed the big programs.
+
+Code size (LOC, without empty lines and comments)
+Program     GenAI    yacc
+p1             55      88
+p2            119     129
+t_ops         137     151
+t_runtime      53      89
+big_100      2241    2580
+big_1000    22041   25080
+big_2000    44041   50080
+The executable built with -O2 is also bigger for yacc (for big_2000: 0.75 MB for GenAI and 1.97 MB
+for yacc). For small programs most of the yacc code is the fixed runtime. For big programs the yacc
+code is about 14% longer, mostly because of the extra return num(0); in every function and the
+num(...) wrappers. The extra size comes mostly from inlining the runtime many times.
+
+Conclusion
+For my programs the GenAI translation was correct in behaviour, and it is shorter, more readable,
+and compiles a lot faster. But it only became correct after validation: two undefined behaviour
+bugs were invisible in the normal output and were found only by the sanitizers. The yacc translator
+is more general (it handles any program of the grammar, including functions with mixed return
+types, and it needs no prompts), but its C code is longer and much slower to compile. It is only as
+fast as the GenAI code when gcc optimizes it with -O2.
+
+
+Files
+programs/ - the mini language programs (the big_N.txt files are made by gen_big.py or compare.py)
+genai/ - the C source from GenAI (big_N.c are made by gen_big.py from the GenAI templates)
+translator.py - the yacc translator (mini language -> C), it uses scanner.py and ply/
+output/yacc/ - the C source made by the yacc translator
+validate.py, tests/ - R2
+compare.py, gen_big.py - R3
+readme.txt - how to run everything
+
+GitHub repo: https://github.com/dragos12312/LFTC-lab-2026-2027

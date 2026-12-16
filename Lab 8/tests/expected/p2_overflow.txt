@@ -1,0 +1,15 @@
+12 is even
+18 is even
+24 is even
+30 is even
+7 is odd
+Sum: 91
+Average: 18
+Sum times 2 minus first: 170
+GCD of all numbers: 1
+The numbers are coprime
+GCD: 6
+LCM: 36
+Power sum: 8177746038557118464
+--- stderr
+--- exit code: 0

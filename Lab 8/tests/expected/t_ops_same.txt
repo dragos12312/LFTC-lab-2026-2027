@@ -1,0 +1,23 @@
+hello from a function with no parameters
+a and b: 5 5
+unset number: 0
+gcd lcm power sum: 5 5 6250
+precedence: 15 20 11
+left to right: -1 10 17
+div and mod: 1 0 -1 0
+negative gcd and lcm: 5 5 5
+negative power sum: -125 25
+mixed: 14 5
+a is at least b
+a is at most b
+a and b are the same
+signs: positive negative zero
+fib of a: 5
+item 0 5
+item 1 105
+item 2 0
+item 3 55
+index by expression: 105
+empty string next: 
+--- stderr
+--- exit code: 0

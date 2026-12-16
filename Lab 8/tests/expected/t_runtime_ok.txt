@@ -1,0 +1,8 @@
+start
+a split b: 0
+a bonus b: 1
+sq at a: 20
+sq at b: 99
+done
+--- stderr
+--- exit code: 0

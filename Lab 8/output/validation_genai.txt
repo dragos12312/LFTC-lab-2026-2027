@@ -1,0 +1,49 @@
+=== big_100.c (0 tests)
+warnings with -Wall -Wextra -pedantic: 0
+
+=== big_3.c (0 tests)
+warnings with -Wall -Wextra -pedantic: 0
+
+=== p1.c (1 tests)
+warnings with -Wall -Wextra -pedantic: 2
+  68:15: warning: variable ‘n’ set but not used [-Wunused-but-set-variable]
+  67:15: warning: variable ‘m’ set but not used [-Wunused-but-set-variable]
+  [normal] p1_normal: ok
+  [sanitizers] p1_normal: ok
+
+=== p2.c (5 tests)
+warnings with -Wall -Wextra -pedantic: 0
+  [normal] p2_normal: ok
+  [normal] p2_zeros: ok
+  [normal] p2_negative: ok
+  [normal] p2_big_power: ok
+  [normal] p2_overflow: ok
+  [sanitizers] p2_normal: ok
+  [sanitizers] p2_zeros: ok
+  [sanitizers] p2_negative: ok
+  [sanitizers] p2_big_power: ok
+  [sanitizers] p2_overflow: ok
+
+=== t_ops.c (4 tests)
+warnings with -Wall -Wextra -pedantic: 0
+  [normal] t_ops_normal: ok
+  [normal] t_ops_same: ok
+  [normal] t_ops_negative_index: ok
+  [normal] t_ops_div_zero: ok
+  [sanitizers] t_ops_normal: ok
+  [sanitizers] t_ops_same: ok
+  [sanitizers] t_ops_negative_index: ok
+  [sanitizers] t_ops_div_zero: ok
+
+=== t_runtime.c (4 tests)
+warnings with -Wall -Wextra -pedantic: 0
+  [normal] t_runtime_ok: ok
+  [normal] t_runtime_div_zero: ok
+  [normal] t_runtime_index: ok
+  [normal] t_runtime_bad_input: ok
+  [sanitizers] t_runtime_ok: ok
+  [sanitizers] t_runtime_div_zero: ok
+  [sanitizers] t_runtime_index: ok
+  [sanitizers] t_runtime_bad_input: ok
+
+passed 28 of 28 test runs

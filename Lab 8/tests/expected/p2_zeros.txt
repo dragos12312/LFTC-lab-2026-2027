@@ -1,0 +1,14 @@
+0 is even
+0 is even
+0 is even
+0 is even
+0 is even
+Sum: 0
+Average: 0
+Sum times 2 minus first: 0
+GCD of all numbers: 0
+GCD: 0
+LCM: 0
+Power sum: 2
+--- stderr
+--- exit code: 0

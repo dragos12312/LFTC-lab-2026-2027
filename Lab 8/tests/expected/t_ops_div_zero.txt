@@ -1,0 +1,8 @@
+hello from a function with no parameters
+a and b: 0 5
+unset number: 0
+gcd lcm power sum: 5 0 1
+precedence: 10 10 6
+--- stderr
+runtime error: division by zero
+--- exit code: 1

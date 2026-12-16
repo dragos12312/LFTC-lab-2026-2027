@@ -1,0 +1,22 @@
+hello from a function with no parameters
+a and b: -3 2
+unset number: 0
+gcd lcm power sum: 1 6 9
+precedence: 1 -2 3
+left to right: -6 -16 17
+div and mod: -1 -1 1 1
+negative gcd and lcm: 1 6 1
+negative power sum: 54 17
+mixed: 14 -5
+a is less than b
+a is at most b
+a and b are different
+signs: negative positive zero
+fib of a: -3
+item 0 -3
+item 1 102
+item 2 9
+item 3 55
+--- stderr
+runtime error: index out of range
+--- exit code: 1

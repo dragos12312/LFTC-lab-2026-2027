@@ -1,0 +1,47 @@
+=== p1.c (1 tests)
+warnings with -Wall -Wextra -pedantic: 2
+  61:15: warning: variable ‘n’ set but not used [-Wunused-but-set-variable]
+  60:15: warning: variable ‘m’ set but not used [-Wunused-but-set-variable]
+  [normal] p1_normal: ok
+  [sanitizers] p1_normal: ok
+
+=== p2.c (5 tests)
+warnings with -Wall -Wextra -pedantic: 0
+  [normal] p2_normal: ok
+  [normal] p2_zeros: ok
+  [normal] p2_negative: ok
+  [normal] p2_big_power: ok
+  [normal] p2_overflow: ok
+  [sanitizers] p2_normal: ok
+  [sanitizers] p2_zeros: ok
+  [sanitizers] p2_negative: ok
+  [sanitizers] p2_big_power: FAIL
+      sanitizer: signed integer overflow: 4294967296 * 4294967296 cannot be represented in type 'long long int'
+  [sanitizers] p2_overflow: FAIL
+      sanitizer: signed integer overflow: 144 * 184884258895036416 cannot be represented in type 'long long int'
+
+=== t_ops.c (4 tests)
+warnings with -Wall -Wextra -pedantic: 0
+  [normal] t_ops_normal: ok
+  [normal] t_ops_same: ok
+  [normal] t_ops_negative_index: ok
+  [normal] t_ops_div_zero: ok
+  [sanitizers] t_ops_normal: ok
+  [sanitizers] t_ops_same: ok
+  [sanitizers] t_ops_negative_index: ok
+  [sanitizers] t_ops_div_zero: ok
+
+=== t_runtime.c (4 tests)
+warnings with -Wall -Wextra -pedantic: 2
+  70:18: warning: ‘dsl_stats’ defined but not used [-Wunused-function]
+  53:18: warning: ‘dsl_lcm’ defined but not used [-Wunused-function]
+  [normal] t_runtime_ok: ok
+  [normal] t_runtime_div_zero: ok
+  [normal] t_runtime_index: ok
+  [normal] t_runtime_bad_input: ok
+  [sanitizers] t_runtime_ok: ok
+  [sanitizers] t_runtime_div_zero: ok
+  [sanitizers] t_runtime_index: ok
+  [sanitizers] t_runtime_bad_input: ok
+
+passed 26 of 28 test runs

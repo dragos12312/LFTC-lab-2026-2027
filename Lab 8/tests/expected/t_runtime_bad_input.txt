@@ -1,0 +1,3 @@
+--- stderr
+runtime error: expected a number
+--- exit code: 1

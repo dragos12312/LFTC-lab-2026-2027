@@ -1,0 +1,102 @@
+=== p1 (12 lines in the mini language)
+lines of code (no empty lines, no comments): genai 55, yacc 88
+functions: genai 7, yacc 8
+file size: genai 2078 bytes, yacc 3726 bytes
+identical lines (after removing spaces and comments): 21.0%
+compile time -O0: genai 40 ms, yacc 40 ms
+compile time -O2: genai 51 ms, yacc 41 ms
+executable size (-O2): genai 16240 bytes, yacc 16264 bytes
+run p1_normal -O0: same (genai 1 ms, yacc 1 ms)
+run p1_normal -O2: same (genai 1 ms, yacc 1 ms)
+
+=== p2 (49 lines in the mini language)
+lines of code (no empty lines, no comments): genai 119, yacc 129
+functions: genai 13, yacc 9
+file size: genai 4195 bytes, yacc 5043 bytes
+identical lines (after removing spaces and comments): 16.9%
+compile time -O0: genai 48 ms, yacc 62 ms
+compile time -O2: genai 71 ms, yacc 121 ms
+executable size (-O2): genai 16384 bytes, yacc 20728 bytes
+run p2_normal -O0: same (genai 1 ms, yacc 1 ms)
+run p2_normal -O2: same (genai 1 ms, yacc 1 ms)
+run p2_zeros -O0: same (genai 1 ms, yacc 1 ms)
+run p2_zeros -O2: same (genai 1 ms, yacc 1 ms)
+run p2_negative -O0: same (genai 1 ms, yacc 1 ms)
+run p2_negative -O2: same (genai 1 ms, yacc 1 ms)
+run p2_big_power -O0: same (genai 1 ms, yacc 1 ms)
+run p2_big_power -O2: same (genai 1 ms, yacc 1 ms)
+run p2_overflow -O0: same (genai 1 ms, yacc 1 ms)
+run p2_overflow -O2: same (genai 1 ms, yacc 1 ms)
+
+=== t_ops (69 lines in the mini language)
+lines of code (no empty lines, no comments): genai 137, yacc 151
+functions: genai 15, yacc 11
+file size: genai 5153 bytes, yacc 6103 bytes
+identical lines (after removing spaces and comments): 14.6%
+compile time -O0: genai 50 ms, yacc 71 ms
+compile time -O2: genai 108 ms, yacc 167 ms
+executable size (-O2): genai 16584 bytes, yacc 20792 bytes
+run t_ops_normal -O0: same (genai 1 ms, yacc 1 ms)
+run t_ops_normal -O2: same (genai 1 ms, yacc 1 ms)
+run t_ops_same -O0: same (genai 1 ms, yacc 1 ms)
+run t_ops_same -O2: same (genai 1 ms, yacc 1 ms)
+run t_ops_negative_index -O0: same (genai 1 ms, yacc 1 ms)
+run t_ops_negative_index -O2: same (genai 1 ms, yacc 1 ms)
+run t_ops_div_zero -O0: same (genai 1 ms, yacc 1 ms)
+run t_ops_div_zero -O2: same (genai 1 ms, yacc 1 ms)
+
+=== t_runtime (13 lines in the mini language)
+lines of code (no empty lines, no comments): genai 53, yacc 89
+functions: genai 7, yacc 7
+file size: genai 1662 bytes, yacc 3820 bytes
+identical lines (after removing spaces and comments): 14.1%
+compile time -O0: genai 40 ms, yacc 49 ms
+compile time -O2: genai 59 ms, yacc 79 ms
+executable size (-O2): genai 16408 bytes, yacc 16512 bytes
+run t_runtime_ok -O0: same (genai 1 ms, yacc 1 ms)
+run t_runtime_ok -O2: same (genai 1 ms, yacc 1 ms)
+run t_runtime_div_zero -O0: same (genai 1 ms, yacc 1 ms)
+run t_runtime_div_zero -O2: same (genai 1 ms, yacc 1 ms)
+run t_runtime_index -O0: same (genai 1 ms, yacc 1 ms)
+run t_runtime_index -O2: same (genai 1 ms, yacc 1 ms)
+run t_runtime_bad_input -O0: same (genai 1 ms, yacc 1 ms)
+run t_runtime_bad_input -O2: same (genai 1 ms, yacc 1 ms)
+
+=== big_100 (2305 lines in the mini language)
+lines of code (no empty lines, no comments): genai 2241, yacc 2580
+functions: genai 106, yacc 107
+file size: genai 64018 bytes, yacc 78923 bytes
+compile time -O0: genai 144 ms, yacc 479 ms
+compile time -O2: genai 741 ms, yacc 2097 ms
+executable size (-O2): genai 48112 bytes, yacc 101984 bytes
+run rounds 20000 -O0: same (genai 42 ms, yacc 257 ms)
+run rounds 20000 -O2: same (genai 25 ms, yacc 24 ms)
+
+=== big_1000 (23005 lines in the mini language)
+lines of code (no empty lines, no comments): genai 22041, yacc 25080
+functions: genai 1006, yacc 1007
+file size: genai 638229 bytes, yacc 769235 bytes
+compile time -O0: genai 1245 ms, yacc 8164 ms
+compile time -O2: genai 7943 ms, yacc 36343 ms
+executable size (-O2): genai 380920 bytes, yacc 981392 bytes
+run rounds 20000 -O0: same (genai 366 ms, yacc 2658 ms)
+run rounds 20000 -O2: same (genai 230 ms, yacc 225 ms)
+
+=== big_2000 (46005 lines in the mini language)
+lines of code (no empty lines, no comments): genai 44041, yacc 50080
+functions: genai 2006, yacc 2007
+file size: genai 1287229 bytes, yacc 1548235 bytes
+compile time -O0: genai 2407 ms, yacc 41612 ms
+compile time -O2: genai 17653 ms, yacc 141221 ms
+executable size (-O2): genai 754888 bytes, yacc 1968704 bytes
+run rounds 20000 -O0: same (genai 841 ms, yacc 5370 ms)
+run rounds 20000 -O2: same (genai 509 ms, yacc 500 ms)
+
+=== summary of the big programs (rounds 20000)
+big_100 -O0: 2305 lines in, LOC genai 2241 / yacc 2580, compile genai 144 ms / yacc 479 ms (x3.3), run genai 42 ms / yacc 257 ms (x6.1), output same
+big_100 -O2: 2305 lines in, LOC genai 2241 / yacc 2580, compile genai 741 ms / yacc 2097 ms (x2.8), run genai 25 ms / yacc 24 ms (x1.0), output same
+big_1000 -O0: 23005 lines in, LOC genai 22041 / yacc 25080, compile genai 1245 ms / yacc 8164 ms (x6.6), run genai 366 ms / yacc 2658 ms (x7.3), output same
+big_1000 -O2: 23005 lines in, LOC genai 22041 / yacc 25080, compile genai 7943 ms / yacc 36343 ms (x4.6), run genai 230 ms / yacc 225 ms (x1.0), output same
+big_2000 -O0: 46005 lines in, LOC genai 44041 / yacc 50080, compile genai 2407 ms / yacc 41612 ms (x17.3), run genai 841 ms / yacc 5370 ms (x6.4), output same
+big_2000 -O2: 46005 lines in, LOC genai 44041 / yacc 50080, compile genai 17653 ms / yacc 141221 ms (x8.0), run genai 509 ms / yacc 500 ms (x1.0), output same
+(x is yacc time divided by genai time)

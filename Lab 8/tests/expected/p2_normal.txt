@@ -1,0 +1,15 @@
+4 is even
+6 is even
+8 is even
+10 is even
+3 is odd
+Sum: 31
+Average: 6
+Sum times 2 minus first: 58
+GCD of all numbers: 1
+The numbers are coprime
+GCD: 2
+LCM: 12
+Power sum: 5392
+--- stderr
+--- exit code: 0
